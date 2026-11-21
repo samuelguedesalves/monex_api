@@ -2,6 +2,7 @@ defmodule MonexWeb.Schema.Root do
   use Absinthe.Schema.Notation
 
   alias MonexWeb.Middlewares.Authentication
+  alias MonexWeb.Resolvers.Notifications, as: NotificationsResolver
   alias MonexWeb.Resolvers.Operations, as: OperationsResolver
   alias MonexWeb.Resolvers.User, as: UsersResolver
 
@@ -12,6 +13,7 @@ defmodule MonexWeb.Schema.Root do
   # schemas
   import_types MonexWeb.Schema.Users
   import_types MonexWeb.Schema.Operations
+  import_types MonexWeb.Schema.Notifications
 
   object :root_query do
     @desc "show current user"
@@ -47,6 +49,22 @@ defmodule MonexWeb.Schema.Root do
 
       resolve &OperationsResolver.list_transactions_by_user_id/2
     end
+
+    @desc "list notifications visible to the current user"
+    field :notifications, type: :notifications_pagination do
+      arg :page, non_null(:integer), description: "page number"
+
+      middleware Authentication
+
+      resolve &NotificationsResolver.list_notifications/2
+    end
+
+    @desc "count unread notifications of the current user"
+    field :unread_notifications_count, type: non_null(:integer) do
+      middleware Authentication
+
+      resolve &NotificationsResolver.unread_count/2
+    end
   end
 
   object :root_mutation do
@@ -80,6 +98,22 @@ defmodule MonexWeb.Schema.Root do
       middleware Authentication
 
       resolve &OperationsResolver.create_transaction/2
+    end
+
+    @desc "Mark a notification as read for the current user"
+    field :mark_notification_as_read, type: :notification do
+      arg :id, non_null(:integer), description: "notification id"
+
+      middleware Authentication
+
+      resolve &NotificationsResolver.mark_as_read/2
+    end
+
+    @desc "Mark all notifications as read for the current user; returns how many were newly marked"
+    field :mark_all_notifications_as_read, type: non_null(:integer) do
+      middleware Authentication
+
+      resolve &NotificationsResolver.mark_all_as_read/2
     end
   end
 end

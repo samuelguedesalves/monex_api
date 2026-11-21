@@ -1,0 +1,21 @@
+meta {
+  name: Unread Notifications Count [Query]
+  type: graphql
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api
+  body: graphql
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:graphql {
+  query UnreadNotificationsCount {
+    unreadNotificationsCount
+  }
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Mark All Notifications As Read [Mutation]
+  type: graphql
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api
+  body: graphql
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:graphql {
+  mutation MarkAllNotificationsAsRead {
+    markAllNotificationsAsRead
+  }
+}

@@ -6,6 +6,7 @@ defmodule Monex.Operations do
   import Ecto.Query
 
   alias Ecto.Multi
+  alias Monex.Notifications
   alias Monex.Operations.Transaction
   alias Monex.Operations.Worker
   alias Monex.Repo
@@ -198,8 +199,7 @@ defmodule Monex.Operations do
 
       {:error, :verify_balance, :less_than, _changes} ->
         Logger.error("[Operation] transaction #{transaction.id} refused: insufficient balance")
-        set_transaction_status(transaction, "refuse")
-        :ok
+        refuse_transaction(transaction)
 
       {:error, _step, reason, _changes} ->
         Logger.error("[Operation] transaction #{transaction.id} failed: #{inspect(reason)}")
@@ -241,9 +241,39 @@ defmodule Monex.Operations do
       else: {:error, :less_than}
   end
 
-  defp set_transaction_status(transaction, status) do
-    transaction
-    |> Transaction.status_changeset(status)
-    |> Repo.update()
+  # Flips a still-pending transaction to "refuse" and notifies the sender, atomically.
+  # The status update only applies while the row is pending, so a concurrent or retried run
+  # that finds it already refused inserts no second notification.
+  @spec refuse_transaction(transaction :: Transaction.t()) :: :ok | {:error, reason :: any()}
+  defp refuse_transaction(%Transaction{} = transaction) do
+    now = NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+    pending = from(t in Transaction, where: t.id == ^transaction.id and t.status == "pending")
+
+    Multi.new()
+    |> Multi.update_all(:refuse, pending, set: [status: "refuse", updated_at: now])
+    |> Multi.run(:notification, fn
+      _repo, %{refuse: {0, _}} -> {:ok, :skipped}
+      repo, _changes -> repo.insert(refusal_notification(transaction))
+    end)
+    |> Repo.transaction()
+    |> case do
+      {:ok, _changes} ->
+        :ok
+
+      {:error, step, reason, _changes} ->
+        Logger.error("[Operation] failed to refuse transaction #{transaction.id} at #{step}: #{inspect(reason)}")
+        {:error, reason}
+    end
+  end
+
+  defp refusal_notification(%Transaction{} = transaction) do
+    receiver = Users.get_user_by_id(transaction.to_user)
+
+    Notifications.personal_changeset(transaction.from_user, %{
+      title: "Transaction refused",
+      content:
+        "Your transfer of #{transaction.amount} to #{receiver.first_name} #{receiver.last_name} " <>
+          "was refused due to insufficient balance."
+    })
   end
 end

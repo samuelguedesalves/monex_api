@@ -18,4 +18,11 @@ defmodule Monex.Factory do
       to_user: 100
     }
   end
+
+  def notification_params_factory do
+    %{
+      title: "Scheduled maintenance",
+      content: "The API will be unavailable tonight."
+    }
+  end
 end

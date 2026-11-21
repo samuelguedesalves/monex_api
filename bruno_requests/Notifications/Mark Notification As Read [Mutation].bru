@@ -1,0 +1,32 @@
+meta {
+  name: Mark Notification As Read [Mutation]
+  type: graphql
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api
+  body: graphql
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:graphql {
+  mutation MarkNotificationAsRead($id: Int!) {
+    markNotificationAsRead(id: $id) {
+      id
+      title
+      read
+      readAt
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "id": 1
+  }
+}

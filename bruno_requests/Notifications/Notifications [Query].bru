@@ -1,0 +1,41 @@
+meta {
+  name: Notifications [Query]
+  type: graphql
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api
+  body: graphql
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:graphql {
+  query Notifications($page: Int!) {
+    notifications(page: $page) {
+      page
+      quantity
+      nextPage
+      previousPage
+      notifications {
+        id
+        title
+        content
+        type
+        read
+        readAt
+        insertedAt
+      }
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "page": 1
+  }
+}

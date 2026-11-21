@@ -48,6 +48,7 @@ MonexWeb (GraphQL layer)
 Monex (business logic / context layer)
   Users       — user CRUD, auth
   Operations  — transactions (Ecto.Multi for atomicity)
+  Notifications — global/personal notifications with per-user read tracking
 
 Monex.Repo   — single PostgreSQL repo
 ```
@@ -65,12 +66,16 @@ Queries (all require authentication except where noted):
 - `user_by_email(email)` — lookup user by email
 - `transaction(id)` — single transaction (sender or receiver must be current user)
 - `transactions_from_user(page)` — paginated list; returns `{page, transactions, quantity, next_page, previous_page}` with page size of 10
+- `notifications(page)` — paginated list of the current user's personal notifications plus globals created after signup; same pagination shape (`notifications` instead of `transactions`), page size 10; each item has `read`/`read_at` for the current user
+- `unread_notifications_count` — number of visible notifications the current user hasn't read
 
 Mutations:
 - `auth_user(input)` — authenticate, returns user + token (no auth required)
 - `create_user(input)` — register, returns user + token (no auth required)
 - `update_user(input)` — update current user profile
 - `create_transaction(input)` — send funds to another user
+- `mark_notification_as_read(id)` — idempotent; returns "notification is not found" for ids not visible to the user
+- `mark_all_notifications_as_read` — returns how many notifications were newly marked
 
 ### Authentication
 
@@ -78,15 +83,13 @@ Mutations:
 
 ### Transactions
 
-`Monex.Operations.create_transaction/2` runs as an `Ecto.Multi` pipeline:
-1. Verify sender has sufficient balance
-2. Fetch receiver user
-3. Insert transaction record
-4. Debit sender balance
-5. Credit receiver balance
-6. Send email notification
-
-`Monex.Operations.Worker` is an Oban worker on the `:transactions` queue — currently a stub (`IO.inspect` only), pending implementation.
+`Monex.Operations.create_transaction/2` validates the receiver, inserts a `pending` transaction and enqueues
+`Monex.Operations.Worker` (Oban, `:transactions` queue, 3 attempts). The worker calls `process_transaction/1`, which
+skips non-pending transactions and then either:
+- **settles** it in one `Ecto.Multi` (verify balance, debit sender, credit receiver, status `done`) and sends the email
+  notification, or
+- on insufficient balance, **refuses** it: status `refuse` and a personal notification for the sender ("Transaction
+  refused") are written in the same DB transaction, guarded on the row still being `pending` so retries don't duplicate.
 
 ### Error handling
 

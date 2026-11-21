@@ -1,6 +1,7 @@
 defmodule MonexWeb.Schema.OperationsTest do
   use MonexWeb.ConnCase, async: false
 
+  alias Monex.Notifications.Notification
   alias Monex.Operations.Transaction
   alias Monex.Repo
   alias Monex.Users.User
@@ -226,6 +227,9 @@ defmodule MonexWeb.Schema.OperationsTest do
                  "status" => "refuse"
                }
              } = response
+
+      assert [%Notification{type: "personal", user_id: user_id}] = Repo.all(Notification)
+      assert user_id == sender_user.id
     end
   end
 
