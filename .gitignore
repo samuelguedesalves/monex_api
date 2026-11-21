@@ -30,3 +30,6 @@ monex-*.tar
 
 # Ignore .env
 /.env
+
+# Load test seed output (contains test credentials)
+/loadtest/data/

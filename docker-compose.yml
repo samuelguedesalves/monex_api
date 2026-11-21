@@ -37,6 +37,16 @@ services:
       - "./localstack-init.sh:/etc/localstack/init/ready.d/localstack-init.sh"
       - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
       - "/var/run/docker.sock:/var/run/docker.sock"
+  k6:
+    # Load tests: docker compose run --rm k6 run /loadtest/scenarios/smoke.js
+    container_name: "k6-monex"
+    image: grafana/k6:1.3.0
+    profiles: ["loadtest"]
+    network_mode: host # reach the app on localhost:4000 (mix phx.server on the host)
+    environment:
+      - BASE_URL=${BASE_URL:-http://localhost:4000}
+    volumes:
+      - ./loadtest:/loadtest
 
 volumes:
   db:
