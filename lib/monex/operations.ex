@@ -33,6 +33,7 @@ defmodule Monex.Operations do
     Transaction
     |> from()
     |> where([t], t.id == ^transaction_id and (t.from_user == ^user_id or t.to_user == ^user_id))
+    |> preload([:sender_user, :receiver_user])
     |> Repo.one()
     |> case do
       result when is_nil(result) ->
@@ -81,6 +82,7 @@ defmodule Monex.Operations do
       |> offset(^skip)
       |> limit(^page_size)
       |> Repo.all()
+      |> Repo.preload([:sender_user, :receiver_user])
 
     previous_page = if page > 1, do: page - 1, else: 1
 

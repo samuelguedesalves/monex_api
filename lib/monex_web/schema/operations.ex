@@ -7,9 +7,14 @@ defmodule MonexWeb.Schema.Operations do
     field :amount, non_null(:integer), description: "transaction amount"
     field :from_user, non_null(:integer), description: "user that sender the transaction"
     field :to_user, non_null(:integer), description: "user that receiver the transaction"
-
+    field :sender_user, non_null(:transaction_user), description: "user that sent the transaction"
+    field :receiver_user, non_null(:transaction_user), description: "user that received the transaction"
     field :processed_at, non_null(:datetime), description: "datetime when the transaction is processed"
     field :status, non_null(:string), description: "transaction lifecycle status"
+  end
+
+  object :transaction_user do
+    import_fields :user, only: [:id, :first_name, :last_name]
   end
 
   object :transactions_pagination do
