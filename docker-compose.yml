@@ -15,7 +15,7 @@ services:
   db:
     container_name: "db-monex"
     image: postgres:17
-    restart: always
+    restart: no
     environment:
       - POSTGRES_USER=postgres
       - POSTGRES_PASSWORD=postgres

@@ -51,7 +51,8 @@ defmodule Monex.MixProject do
       {:gen_smtp, "~> 1.2"},
       {:phoenix_swoosh, "~> 1.0"},
       {:oban, "~> 2.19"},
-      {:igniter, "~> 0.5", only: [:dev]}
+      {:igniter, "~> 0.5", only: [:dev]},
+      {:cors_plug, "~> 3.0"}
     ]
   end
 

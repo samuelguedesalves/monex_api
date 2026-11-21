@@ -3,6 +3,7 @@ defmodule MonexWeb.Router do
 
   pipeline :api do
     plug(:accepts, ["json"])
+    plug(CORSPlug)
 
     plug(MonexWeb.Plugs.SetCurrentUser)
   end
