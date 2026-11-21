@@ -1,0 +1,52 @@
+meta {
+  name: Create Transaction [Mutation]
+  type: graphql
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api
+  body: graphql
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:graphql {
+  mutation CreateTransaction($input: CreateTransactionInput!) {
+    createTransaction(input: $input) {
+      id
+      amount
+      fromUser
+      toUser
+      status
+      processedAt
+      senderUser {
+        id
+        firstName
+        lastName
+      }
+      receiverUser {
+        id
+        firstName
+        lastName
+      }
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "input": {
+      "amount": 100,
+      "userId": {{receiverId}}
+    }
+  }
+}
+
+script:post-response {
+  const id = res.body?.data?.createTransaction?.id;
+  if (id) bru.setEnvVar("transactionId", id);
+}

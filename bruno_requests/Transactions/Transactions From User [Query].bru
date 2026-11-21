@@ -1,0 +1,50 @@
+meta {
+  name: Transactions From User [Query]
+  type: graphql
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api
+  body: graphql
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:graphql {
+  query TransactionsFromUser($page: Int!) {
+    transactionsFromUser(page: $page) {
+      page
+      quantity
+      nextPage
+      previousPage
+      transactions {
+        id
+        amount
+        fromUser
+        toUser
+        status
+        processedAt
+        senderUser {
+          id
+          firstName
+          lastName
+        }
+        receiverUser {
+          id
+          firstName
+          lastName
+        }
+      }
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "page": 1
+  }
+}

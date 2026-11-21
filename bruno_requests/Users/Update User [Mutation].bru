@@ -1,0 +1,36 @@
+meta {
+  name: Update User [Mutation]
+  type: graphql
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api
+  body: graphql
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:graphql {
+  mutation UpdateUser($input: UpdateUserInput!) {
+    updateUser(input: $input) {
+      id
+      firstName
+      lastName
+      email
+      balance
+      updatedAt
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "input": {
+      "firstName": "Johnny"
+    }
+  }
+}

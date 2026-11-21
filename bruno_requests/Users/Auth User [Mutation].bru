@@ -1,0 +1,40 @@
+meta {
+  name: Auth User [Mutation]
+  type: graphql
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api
+  body: graphql
+  auth: none
+}
+
+body:graphql {
+  mutation AuthUser($input: AuthUserInput!) {
+    authUser(input: $input) {
+      token
+      user {
+        id
+        firstName
+        lastName
+        email
+        balance
+      }
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "input": {
+      "email": "john.doe@example.com",
+      "password": "123456"
+    }
+  }
+}
+
+script:post-response {
+  const token = res.body?.data?.authUser?.token;
+  if (token) bru.setEnvVar("token", token);
+}

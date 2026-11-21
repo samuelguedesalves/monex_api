@@ -1,0 +1,29 @@
+meta {
+  name: Current User [Query]
+  type: graphql
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api
+  body: graphql
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:graphql {
+  query User {
+    user {
+      id
+      firstName
+      lastName
+      email
+      balance
+      insertedAt
+      updatedAt
+    }
+  }
+}

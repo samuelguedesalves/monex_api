@@ -1,0 +1,34 @@
+meta {
+  name: User By Email [Query]
+  type: graphql
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api
+  body: graphql
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:graphql {
+  query UserByEmail($email: String) {
+    userByEmail(email: $email) {
+      id
+      firstName
+      lastName
+      email
+      insertedAt
+      updatedAt
+    }
+  }
+}
+
+body:graphql:vars {
+  {
+    "email": "jane.doe@example.com"
+  }
+}

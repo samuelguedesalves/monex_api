@@ -33,3 +33,5 @@ monex-*.tar
 
 # Load test seed output (contains test credentials)
 /loadtest/data/
+
+/bruno_requests/
