@@ -82,7 +82,8 @@ MonexWeb   GraphQL layer
 Monex      business logic
   ├─ Users          user CRUD, authentication, emails
   ├─ Operations     transactions + Oban worker
-  └─ Notifications  global/personal notifications, read tracking
+  ├─ Notifications  global/personal notifications, read tracking
+  └─ Money          formats cents for user-facing text
 
 Monex.Repo PostgreSQL
 ```
@@ -104,7 +105,9 @@ The worker runs on the `:transactions` queue with up to 3 attempts. It skips tra
 
 ## Entities
 
-Amounts and balances are integers in cents. New users start with `10_000` ($ 100.00).
+Amounts and balances are integers in cents. New users start with `10_000` ($ 100.00). Text that users read, such as
+the refusal notification and the transaction emails, formats amounts with `Monex.Money.format/1`
+(`10_000` → `"$ 100.00"`, `123_456` → `"$ 1,234.56"`). That matches the web client's `formatMoney`.
 
 ```mermaid
 erDiagram
