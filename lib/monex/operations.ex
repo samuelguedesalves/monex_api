@@ -6,6 +6,7 @@ defmodule Monex.Operations do
   import Ecto.Query
 
   alias Ecto.Multi
+  alias Monex.Money
   alias Monex.Notifications
   alias Monex.Operations.Transaction
   alias Monex.Operations.Worker
@@ -273,7 +274,7 @@ defmodule Monex.Operations do
     Notifications.personal_changeset(transaction.from_user, %{
       title: "Transaction refused",
       content:
-        "Your transfer of #{transaction.amount} to #{receiver.first_name} #{receiver.last_name} " <>
+        "Your transfer of #{Money.format(transaction.amount)} to #{receiver.first_name} #{receiver.last_name} " <>
           "was refused due to insufficient balance."
     })
   end

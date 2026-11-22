@@ -3,6 +3,7 @@ defmodule Monex.OperationsTest do
 
   import Monex.Factory
 
+  alias Monex.Money
   alias Monex.Notifications.Notification
   alias Monex.Operations
   alias Monex.Operations.Transaction
@@ -33,7 +34,7 @@ defmodule Monex.OperationsTest do
       assert user_id == ctx.sender.id
 
       assert content ==
-               "Your transfer of #{ctx.sender.balance + 1} to Nassim Taleb was refused due to insufficient balance."
+               "Your transfer of #{Money.format(ctx.transaction.amount)} to Nassim Taleb was refused due to insufficient balance."
     end
 
     test "re-processing a refused transaction does not create a second notification", ctx do

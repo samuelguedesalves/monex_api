@@ -2,6 +2,7 @@ defmodule Monex.Users.Email do
   use Phoenix.Swoosh, view: MonexWeb.EmailView
 
   alias Monex.Mailer
+  alias Monex.Money
   alias Monex.Operations.Transaction
   alias Monex.Users.User
 
@@ -77,7 +78,7 @@ defmodule Monex.Users.Email do
       title: title,
       sender_name: sender_name,
       transaction_id: transaction.id,
-      transaction_value: transaction.amount,
+      transaction_value: Money.format(transaction.amount),
       operation_nature: :received
     })
     |> Mailer.deliver()
@@ -97,7 +98,7 @@ defmodule Monex.Users.Email do
       title: title,
       receiver_name: receiver_name,
       transaction_id: transaction.id,
-      transaction_value: transaction.amount,
+      transaction_value: Money.format(transaction.amount),
       operation_nature: :send
     })
     |> Mailer.deliver()
