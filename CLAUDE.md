@@ -65,7 +65,7 @@ Queries (all require authentication except where noted):
 - `user` — current user profile
 - `user_by_email(email)` — lookup user by email
 - `transaction(id)` — single transaction (sender or receiver must be current user)
-- `transactions_from_user(page)` — paginated list; returns `{page, transactions, quantity, next_page, previous_page}` with page size of 10
+- `transactions_from_user(page)` — paginated list (excludes `refuse` transactions); returns `{page, transactions, quantity, next_page, previous_page}` with page size of 10
 - `notifications(page)` — paginated list of the current user's personal notifications plus globals created after signup; same pagination shape (`notifications` instead of `transactions`), page size 10; each item has `read`/`read_at` for the current user
 - `unread_notifications_count` — number of visible notifications the current user hasn't read
 

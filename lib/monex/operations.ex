@@ -79,6 +79,7 @@ defmodule Monex.Operations do
       Transaction
       |> from()
       |> where([t], t.from_user == ^user_id or t.to_user == ^user_id)
+      |> where([t], t.status != "refuse")
       |> order_by([t], desc: t.processed_at)
       |> offset(^skip)
       |> limit(^page_size)

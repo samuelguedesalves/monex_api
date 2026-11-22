@@ -85,6 +85,22 @@ defmodule MonexWeb.Schema.OperationsTest do
              ] = transactions
     end
 
+    test "when list does not include refused transactions", %{conn: conn, user: user} do
+      {:ok, refused} =
+        build(:transaction_params, %{from_user: user.id, to_user: user.id})
+        |> Transaction.changeset()
+        |> Repo.insert()
+
+      refused |> Transaction.status_changeset("refuse") |> Repo.update!()
+
+      assert {:ok, %{"transactionsFromUser" => %{"quantity" => 3, "transactions" => transactions}}} =
+               conn
+               |> authenticated(user)
+               |> run_graphql(@transactions_from_user, %{page: 1})
+
+      refute Enum.any?(transactions, &(&1["id"] == to_string(refused.id)))
+    end
+
     test "when list fails due to unauthenticated user", %{conn: conn} do
       assert {:error, errors, _} = run_graphql(conn, @transactions_from_user, %{page: 1})
 
