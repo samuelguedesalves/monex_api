@@ -49,6 +49,7 @@ Clients talk to the API only through **GraphQL**. There are no REST endpoints.
 ### Run locally
 
 ```bash
+cp .env.example .env                 # then set LOCALSTACK_AUTH_TOKEN
 docker-compose up -d db localstack   # PostgreSQL + LocalStack (S3)
 mix setup                            # deps.get + ecto.create + ecto.migrate + seeds
 mix phx.server                       # http://localhost:4000

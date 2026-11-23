@@ -32,7 +32,7 @@ services:
     environment:
       # LocalStack configuration: https://docs.localstack.cloud/references/configuration/
       - DEBUG=${DEBUG:-0}
-      - LOCALSTACK_AUTH_TOKEN=REDACTED_LOCALSTACK_TOKEN
+      - LOCALSTACK_AUTH_TOKEN=${LOCALSTACK_AUTH_TOKEN:-} # set in .env (gitignored)
     volumes:
       - "./localstack-init.sh:/etc/localstack/init/ready.d/localstack-init.sh"
       - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
